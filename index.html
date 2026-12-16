@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>교원용 기기·계정 정리 체크리스트</title>
+  <style>
+    :root{font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#1e293b;background:#f8fafc}
+    *{box-sizing:border-box}body{margin:0}header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;z-index:2}
+    .wrap{max-width:850px;margin:auto;padding:20px}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{font-size:clamp(20px,4vw,27px);margin:8px 0 0;color:#0f172a}.tag{color:#4338ca;background:#eef2ff;border-radius:20px;padding:4px 10px;font-size:12px}
+    main{max-width:850px;margin:auto;padding:24px 20px}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 1px 3px #0f172a0b}
+    h2,h3{margin:0 0 8px;color:#0f172a}h2{font-size:18px}h3{font-size:18px}p{color:#64748b;font-size:14px;margin:6px 0 16px}
+    button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:#eef2f7;color:#334155}
+    button:hover{filter:brightness(.97)}.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+    .target{border:1px solid #cbd5e1;background:white;text-align:left;width:100%;padding:14px}.target[aria-pressed=true]{border:2px solid #6366f1;background:#eef2ff;color:#3730a3}
+    .item{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .item label{display:flex;align-items:flex-start;gap:10px;line-height:1.55}.item input{margin-top:4px;accent-color:#4f46e5;width:18px;height:18px}
+    .na{font-size:12px;padding:7px 10px;border:1px solid #cbd5e1;background:white;white-space:nowrap}.na.active{background:#334155;color:white}
+    .progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;flex:1}.bar{height:100%;width:0;background:#4f46e5;transition:width .2s}
+    .progressrow{display:flex;align-items:center;gap:12px;padding:0 20px 14px;max-width:850px;margin:auto}.progressrow span{font-size:13px;font-weight:600;white-space:nowrap}
+    .empty{text-align:center;border:1px dashed #cbd5e1;color:#64748b}.actions{display:flex;gap:10px;flex-wrap:wrap}.primary{background:#4f46e5;color:white}
+    pre{white-space:pre-wrap;background:#0f172a;color:#f8fafc;padding:16px;border-radius:12px;overflow:auto}.hidden{display:none!important}
+    @media(max-width:520px){header .wrap{align-items:flex-start;flex-direction:column}.item{align-items:flex-start;flex-direction:column}.na{align-self:flex-end}}
+    @media print{header,.no-print{display:none!important}body{background:white}.card{box-shadow:none;break-inside:avoid}main{padding:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div><span class="tag">학년말·방학 교원 업무 지원</span><h1>교원용 기기·계정 정리 체크리스트</h1></div>
+      <button id="reset">초기화</button>
+    </div>
+    <div class="progressrow"><div class="progress"><div class="bar" id="bar"></div></div><span id="progress">0 / 0 완료 (0%)</span></div>
+  </header>
+  <main>
+    <section class="card">
+      <h2>1. 해당하는 항목을 모두 선택하세요</h2>
+      <p>선택한 대상에 맞추어 아래 세부 정리 체크리스트가 표시됩니다.</p>
+      <div class="targets" id="targets"></div>
+    </section>
+    <div id="sections"></div>
+    <section class="card empty" id="empty">정리 대상 항목을 먼저 선택해 주세요.<p>위에서 해당되는 기기 또는 계정 항목을 클릭하면 세부 체크리스트가 나타납니다.</p></section>
+    <section class="card hidden" id="actions">
+      <h3>점검 결과 내보내기</h3><p id="hint"></p>
+      <div class="actions no-print"><button class="primary" id="copy">결과 요약 복사</button><button id="print">인쇄 / PDF 저장</button></div>
+      <pre class="hidden" id="summary"></pre>
+    </section>
+  </main>
+  <script>
+    const groups = [
+      {id:"desktop",label:"데스크톱 PC 정리 대상(담임교사)",title:"B. 데스크톱 PC 정리 문항",note:"※ 담임교사만 체크",items:[
+        ["데스크톱 PC 내 개인정보 파일을 삭제했습니다.",false],["저장이 필요한 자료는 별도로 백업했습니다.",false],["PC 로그인 비밀번호 또는 잠금 설정을 해제했습니다.",false],["사용 중이던 계정에서 로그아웃했습니다.",false],["방학 중 기기 이용이 필요한 경우 반출대장을 작성했습니다.",true]]},
+      {id:"laptop",label:"노트북 정리 대상(대여교사)",title:"C. 노트북 정리·반납 문항",note:"※ 대여교사만 체크",items:[
+        ["노트북 내 개인정보 파일을 삭제했습니다.",false],["필요한 자료는 별도로 백업했습니다.",false],["노트북 비밀번호 또는 잠금 설정을 해제했습니다.",false],["사용 중이던 계정에서 로그아웃했습니다.",false],["충전기 및 기기 부속품을 모두 확인했습니다.",false],["(대여 교사만) 무선 마우스와 키보드 커넥터를 모두 확인했습니다.",true]]},
+      {id:"tablet",label:"태블릿PC 정리 대상(대여교사)",title:"D. 태블릿PC 정리·반납 문항",note:"※ 대여교사만 체크",items:[
+        ["태블릿PC 내 개인정보 파일을 삭제했습니다.",false],["필요한 자료는 별도로 백업했습니다.",false],["태블릿 비밀번호 또는 패턴 잠금을 해제했습니다.",false],["사용 중이던 계정에서 로그아웃했습니다.",false],["충전기 및 관련 부속품을 모두 확인했습니다.",false]]},
+      {id:"divot",label:"학생용 디벗 정리 대상(디벗 배부 학급 담임교사)",title:"E. 학생용 디벗 정리 문항",note:"※ 학생용 디벗이 배부된 학급 담임교사만 체크",items:[
+        ["학생·교사 개인정보 파일이 기기에 남아 있지 않도록 삭제했습니다.",false],["디벗 비밀번호 또는 패턴 잠금을 해제했습니다.",false],["사용 중이던 계정에서 로그아웃했습니다.",false],["디벗 보관함 비밀번호를 변경한 경우 담당자에게 공유했습니다.",true],["디벗을 보관함 충전기에 연결한 상태로 반납 또는 정리했습니다.",false]]},
+      {id:"google",label:"구글 계정 정리 대상(해당 교사)",title:"A. 공통 계정 정리 문항",note:"※ 계정 정리 대상 교사만 체크(전보 예정 교원 등)",items:[
+        ["필요한 자료를 사전에 백업했습니다.",false],["계정에 남아 있는 개인정보 자료를 삭제했습니다.",false],["학교 구글 계정으로 가입한 외부 사이트 중 정리가 필요한 항목을 처리했습니다.",false]]}
+    ];
+    const key="teacher_device_checklist_v1";
+    let state={selectedTargets:[],itemStates:{}};
+    try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved){state.selectedTargets=Array.isArray(saved.selectedTargets)?saved.selectedTargets.filter(id=>groups.some(g=>g.id===id)):[];state.itemStates=saved.itemStates&&typeof saved.itemStates==="object"?saved.itemStates:{}}}catch(e){console.error("상태 불러오기 중 오류:",e)}
+    const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch(e){console.error("상태 저장 중 오류:",e)}};
+    const selected=()=>groups.filter(g=>state.selectedTargets.includes(g.id));
+    function render(){
+      document.querySelector("#targets").replaceChildren(...groups.map(g=>{const b=document.createElement("button");b.className="target";b.type="button";b.textContent=g.label;b.setAttribute("aria-pressed",state.selectedTargets.includes(g.id));b.onclick=()=>{state.selectedTargets=state.selectedTargets.includes(g.id)?state.selectedTargets.filter(x=>x!==g.id):[...state.selectedTargets,g.id];save();render()};return b}));
+      const active=selected(),container=document.querySelector("#sections");container.replaceChildren();
+      active.forEach(g=>{const card=document.createElement("section");card.className="card";const h=document.createElement("h3");h.textContent=g.title;const note=document.createElement("p");note.textContent=g.note;card.append(h,note);
+        g.items.forEach(([text,allow],i)=>{const id=g.id+"_"+(i+1),value=state.itemStates[id]||null,row=document.createElement("div");row.className="item";const label=document.createElement("label"),box=document.createElement("input"),span=document.createElement("span");box.type="checkbox";box.checked=value==="checked";span.textContent=`${i+1}. ${text}`;label.append(box,span);box.onchange=()=>{state.itemStates[id]=box.checked?"checked":null;save();render()};row.append(label);
+          if(allow){const na=document.createElement("button");na.type="button";na.className="na"+(value==="na"?" active":"");na.textContent=value==="na"?"해당 없음 (선택됨)":"해당 없음";na.onclick=()=>{state.itemStates[id]=value==="na"?null:"na";save();render()};row.append(na)}
+          card.append(row)
+        });container.append(card)
+      });
+      document.querySelector("#empty").classList.toggle("hidden",active.length>0);document.querySelector("#actions").classList.toggle("hidden",active.length===0);
+      const items=active.flatMap(g=>g.items.map((_,i)=>g.id+"_"+(i+1))),done=items.filter(id=>["checked","na"].includes(state.itemStates[id])).length,pct=items.length?Math.round(done/items.length*100):0;
+      document.querySelector("#bar").style.width=pct+"%";document.querySelector("#progress").textContent=`${done} / ${items.length} 완료 (${pct}%)`;
+      document.querySelector("#hint").textContent=items.length===done?"모든 선택 항목의 정리가 완료되었습니다! 요약 복사 또는 인쇄를 진행해 주세요.":`미처리 항목 ${items.length-done}개가 남아 있습니다. 완료 또는 '해당 없음'을 선택해 주세요.`;
+    }
+    document.querySelector("#reset").onclick=()=>{state={selectedTargets:[],itemStates:{}};save();document.querySelector("#summary").classList.add("hidden");render()};
+    document.querySelector("#copy").onclick=()=>{const lines=["[교원용 기기·계정 정리 체크리스트 결과]",""];selected().forEach(g=>{lines.push("■ "+g.title);g.items.forEach(([text],i)=>{const v=state.itemStates[g.id+"_"+(i+1)];lines.push(`  ${v==="checked"?"[✓]":v==="na"?"[-]":"[ ]"} ${text}${v==="na"?" (해당 없음)":""}`)});lines.push("")});const text=lines.join("\n").trim(),pre=document.querySelector("#summary");pre.textContent=text;pre.classList.remove("hidden");if(navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{});};
+    document.querySelector("#print").onclick=()=>window.print();render();
+  </script>
+</body>
+</html>
